@@ -12,7 +12,7 @@ spec:
     spec:
       url: oci://ghcr.io/stefanprodan/charts/podinfo
       ref:
-        semver: ">=6.17.0 <7.0.0"
+        semver: ">=7.0.0 <8.0.0"
   values:
     # Pod Security "restricted"; the image declares its user by name, so
     # runAsNonRoot needs the numeric UID.

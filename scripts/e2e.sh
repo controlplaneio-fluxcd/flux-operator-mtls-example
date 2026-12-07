@@ -298,7 +298,9 @@ info "Envoy reached the frontend over SPIFFE mTLS; the frontend rejects clients 
 log "Calling the backend from the frontend over SPIFFE mTLS"
 port_forward frontend podinfo 9898 9898
 ECHO="$(retry_curl -fsS --max-time 10 -X POST -d 'mtls-e2e' "http://127.0.0.1:9898/echo")"
-grep -q "mtls-e2e" <<<"${ECHO}" || fail "the frontend did not get the backend echo: ${ECHO}"
+# The echo returns the call graph; a backend with no backends of its own answers 202.
+jq -e '.backends | length == 1 and .[0].status == 202 and (.[0].error | not)' \
+    <<<"${ECHO}" >/dev/null || fail "the frontend did not get the backend echo: ${ECHO}"
 BACKEND_LOGS="$(kubectl -n backend logs deploy/podinfo --tail=-1)"
 jq -eR 'fromjson? | select(.msg == "request started" and .uri == "/echo" and .spiffe_id == "spiffe://example.org/ns/frontend/sa/podinfo")' \
     <<<"${BACKEND_LOGS}" >/dev/null || fail "the backend did not log the frontend SPIFFE ID"
